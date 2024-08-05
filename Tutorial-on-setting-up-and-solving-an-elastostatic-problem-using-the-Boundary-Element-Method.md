@@ -72,4 +72,79 @@ traction_kernels_n = bemcs.get_traction_kernels(els, kernels_n, flag="global")
 ```
 ## 5. Use appropriate BC's to construct a linear operator for element centers
 
+Provide a list of BC's for each element in `els` in both $x$ and $y$ directions. Here we call these lists `bctype_x` and `bctype_y` and they contain labels as:
+
+* 'u_local' or 'u_global' for displacements in the relevant coordinate system
+* 't_local' or 't_global' for tractions in the relevant coordinate system
+* 's_local' or 's_global' for slip in the relevant coordinate system
+
+```
+# Linear operator for central node BCs
+kerneleval_x = np.zeros((n_els, Nunknowns))
+kerneleval_y = np.zeros((n_els, Nunknowns))
+
+# x,y-kernels
+for i in np.unique(labels):
+    index = np.where(labels == i)[0]
+    for j in index:
+        if bctype_x[j] == "u_global":
+            for k in range(0, 3):
+                kerneleval_x[j, k::6] = kernels_s[3][j, k::3]
+                kerneleval_x[j, k + 3 :: 6] = kernels_n[3][j, k::3]
+        elif bctype_x[j] == "t_local":
+            for k in range(0, 3):
+                kerneleval_x[j, k::6] = traction_kernels_s[0][j, k::3]
+                kerneleval_x[j, k + 3 :: 6] = traction_kernels_n[0][j, k::3]
+        elif bctype_x[j] == "s_local":
+            kerneleval_x[j, :] = matrix_slip[2::6, :][j, :]
+        else:
+            raise ValueError("unrecognized boundary condition type")
+
+        if bctype_y[j] == "u_global":
+            for k in range(0, 3):
+                kerneleval_y[j, k::6] = kernels_s[4][j, k::3]
+                kerneleval_y[j, k + 3 :: 6] = kernels_n[4][j, k::3]
+        elif bctype_y[j] == "t_local":
+            for k in range(0, 3):
+                kerneleval_y[j, k::6] = traction_kernels_s[1][j, k::3]
+                kerneleval_y[j, k + 3 :: 6] = traction_kernels_n[1][j, k::3]
+        elif bctype_y[j] == "s_local":
+            kerneleval_y[j, :] = matrix_slip[3::6, :][j, :]
+        else:
+            raise ValueError("unrecognized boundary condition type")
+
+# Linear Operators for the appropriate boundary conditions
+matrix_system_c = np.zeros((N_c, Nunknowns))
+# populate matrix_system for central nodes
+matrix_system_c[0::2, :] = kerneleval_x
+matrix_system_c[1::2, :] = kerneleval_y
+```
+
 ## 6. Assemble linear operator for center nodes, open nodes, 2-overlap and triple junction nodes to create a system $L\cdot x = b$, and solve for unknown BEM coefficients
+
+Using the lists constructed from node labeling scheme and the node-centers kernel, we can construct a linear BEM operator as follows:
+
+```
+matrix_system_o, matrix_system_i, matrix_system_t = bemcs.construct_smoothoperator(
+    els, index_open, index_overlap, index_triple
+)
+
+# stack the matrices and create the full linear operator
+matrix_system = np.vstack(
+    (matrix_system_c, matrix_system_o, matrix_system_i, matrix_system_t)
+)
+```
+
+The system matrix equations can be solved using matrix inverse and the relevant coefficients can be extracted
+```
+# compute quadratic node coefficients (in local (s,n) coordinates)
+quadratic_coefs = np.linalg.inv(matrix_system) @ BCvector
+print("Linear Operator Condition Number:", np.linalg.cond(matrix_system))
+
+# extract (s,n) components and store them in 2 separate vectors
+quadratic_coefs_s = np.zeros((3 * n_els, 1))
+quadratic_coefs_n = np.zeros((3 * n_els, 1))
+for i in range(n_els):
+    quadratic_coefs_s[3 * i : 3 * (i + 1)] = quadratic_coefs[6 * i : 6 * i + 3]
+    quadratic_coefs_n[3 * i : 3 * (i + 1)] = quadratic_coefs[6 * i + 3 : 6 * (i + 1)]
+```
