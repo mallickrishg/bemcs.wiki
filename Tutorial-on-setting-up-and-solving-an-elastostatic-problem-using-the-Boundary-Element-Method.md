@@ -5,15 +5,18 @@ The typical workflow for a BEM solve using `bemcs` requires the following steps:
   * 's' - slip BC (can be in local or global coordinates)
   * 'u' - displacement BC
   * 't' - traction BC $\hat{n}\cdot\sigma$ (can be in local or global coordinates)
+
+One can construct an element geometry dictionary using `bemcs.initialize_els()` and populate the end points using `numpy` arrays
 ```# create bemcs data structure
 els = bemcs.initialize_els()
 els.x1 = np.concatenate([xt1, xf1])
 els.y1 = np.concatenate([yt1, yf1])
 els.x2 = np.concatenate([xt2, xf2])
 els.y2 = np.concatenate([yt2, yf2])
-bemcs.standardize_els_geometry(els, reorder=False)
-n_els = len(els.x1)
-bemcs.plot_els_geometry(els)```
+bemcs.standardize_els_geometry(els, reorder=False)```
+
+Visualizing the final geometry can be done using an inbuilt function
+`bemcs.plot_els_geometry(els)`
 
 ## 2. Label the nodes as 
   * a. open nodes (tapered to 0)
