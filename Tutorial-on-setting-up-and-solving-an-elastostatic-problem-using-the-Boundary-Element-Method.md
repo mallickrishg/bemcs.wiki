@@ -18,6 +18,9 @@ bemcs.standardize_els_geometry(els, reorder=False)
 
 Visualizing the final geometry can be done using an inbuilt function `bemcs.plot_els_geometry(els)` and all the properties of `els` is listed by `els.keys()`
 
+`dict_keys(['angles', 'lengths', 'half_lengths', 'x_centers', 'y_centers', 'rot_mats', 'rot_mats_inv', 'x_normals', 'y_normals', 'x_shears', 'y_shears', 'x_nodes', 'y_nodes', 'x1', 'y1', 'x2', 'y2'])`
+
+
 ## 2. Label the nodes as 
   * a. open nodes (tapered to 0)
   * b. 2-overlap nodes (continuity and smoothness constraints)
