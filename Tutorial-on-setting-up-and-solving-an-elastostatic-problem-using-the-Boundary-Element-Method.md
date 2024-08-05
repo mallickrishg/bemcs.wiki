@@ -1,9 +1,10 @@
 The typical workflow for a BEM solve using `bemcs` requires the following steps:
 
-1. Construct a line mesh using `els` and provide boundary conditions for each element. Note that elements can be of the following types:
+$$ 1. Construct a line mesh using `els` and provide boundary conditions for each element. Note that elements can be of the following types:
   * 's' - slip BC (can be in local or global coordinates)
   * 'u' - displacement BC
   * 't' - traction BC $\hat{n}\cdot\sigma$ (can be in local or global coordinates)
+
 2. Label the nodes as 
   * a. open nodes (tapered to 0)
   * b. 2-overlap nodes (continuity and smoothness constraints)
