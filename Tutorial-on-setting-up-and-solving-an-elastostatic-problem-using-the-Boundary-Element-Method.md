@@ -13,10 +13,10 @@ els.x1 = np.concatenate([xt1, xf1])
 els.y1 = np.concatenate([yt1, yf1])
 els.x2 = np.concatenate([xt2, xf2])
 els.y2 = np.concatenate([yt2, yf2])
-bemcs.standardize_els_geometry(els, reorder=False)```
+bemcs.standardize_els_geometry(els, reorder=False)
+```
 
-Visualizing the final geometry can be done using an inbuilt function
-`bemcs.plot_els_geometry(els)`
+Visualizing the final geometry can be done using an inbuilt function `bemcs.plot_els_geometry(els)`
 
 ## 2. Label the nodes as 
   * a. open nodes (tapered to 0)
