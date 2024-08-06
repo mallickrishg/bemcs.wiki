@@ -1,4 +1,4 @@
-The typical workflow for a BEM solve using `bemcs` requires the following steps:
+The typical workflow for a BEM solve using `bemcs` requires the following steps or one can work with [this notebook](https://github.com/brendanjmeade/bemcs/blob/main/examples/example_freesurface_fault.ipynb):
 
 
 ## 1. Construct a line mesh using `els` and provide boundary conditions for each element. Note that elements can be of the following types:
