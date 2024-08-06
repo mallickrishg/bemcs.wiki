@@ -52,7 +52,7 @@ obs_xy = np.vstack((els.x_centers, els.y_centers)).T
 x_obs = obs_xy[:, 0].reshape(-1, 1)
 y_obs = obs_xy[:, 1].reshape(-1, 1)
 ```
-For displacement kernels there is a trick that one should be aware of. Unlike tractions, displacements are discontinuous along the fault because 'slip' is by definition discontinuous. So, care needs to be taken to specify the observation point shifted an infinitesimal amount along the element normal direction.
+For displacement kernels there is a trick that one should be aware of. Unlike tractions, displacements are discontinuous along the fault because 'slip' is by definition discontinuous displacement. So, care needs to be taken to specify the observation point shifted an infinitesimal amount along the element normal direction.
 ```
 dr = -1e-6 # infinitesimal shift (careful to keep it above rounding errors)
 x_obs = (obs_xy[:, 0] + els.x_normals * dr).reshape(-1, 1)
