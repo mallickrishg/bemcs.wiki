@@ -20,13 +20,8 @@ The steps we follow are:
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import warnings
-
 import bemcs
 import bemcs.bemAssembly as GF  # Helper functions for assembly
-
-# Suppress warnings for cleaner output
-warnings.filterwarnings("ignore")
 ```
 
 ---
@@ -37,7 +32,7 @@ We’ll first read the input mesh describing the geometry of the domain.
 Two cases are considered:
 
 * **Homogeneous case** — only the main mesh file is needed
-* **Heterogeneous case** — an additional *connectivity file* specifying regions of different material properties is provided
+* **Heterogeneous case** — an additional *connectivity file* is required for constructing trapezoidal basis functions used in `bemcs`
 
 ```python
 # Case 1: Homogeneous domain with a fault
@@ -50,6 +45,71 @@ connectivity_file = "HeterogeneousDomainMeshConnectivity.csv"
 # Read connectivity information if applicable
 connmatrix = pd.read_csv(connectivity_file, header=None).values
 ```
+
+The Boundary Element Method (BEM) implementation in **bemcs** requires two mesh definition files:
+
+1. **`HeterogeneousDomainMesh.csv`** – defines the **geometry** and **boundary conditions** for each boundary segment.
+2. **`HeterogeneousDomainMeshConnectivity.csv`** – defines the **connectivity** between segments (i.e., which nodes belong to which elements).
+
+---
+
+### **2.1 `HeterogeneousDomainMesh.csv`**
+
+This file lists all boundary elements and their associated boundary conditions.
+Each row defines one element, with columns as follows:
+
+| Column     | Description                                                                                                                                                   |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `x1`, `z1` | Coordinates of the **first node** of the element                                                                                                              |
+| `x2`, `z2` | Coordinates of the **second node** of the element                                                                                                             |
+| `BC_type`  | Boundary condition type (single letter): <br>– `s`: slip boundary condition <br>– `t`: traction boundary condition <br>– `u`: displacement boundary condition <br>– `h`: heterogeneity in elastic materials as a force|
+| `value`    | Numerical value associated with the boundary condition (e.g. slip magnitude, prescribed traction, displacement, or the log-gradient of the shear modulus across the mesh node)                                            |
+
+**Example (`HeterogeneousDomainMesh.csv`):**
+
+```csv
+x1,z1,x2,z2,BC_type,value
+0.0,0.0,0.0,-0.5,s,0.5
+0.0,-0.5,0.0,-1.0,s,1.0
+0.0,-1.0,0.0,-1.5,s,0.5
+-10.0,0.0,-9.8,0.0,t,0.0
+```
+
+All coordinates are in the same physical units (e.g., meters or kilometers), and element order (start → end) defines the local orientation of the boundary segment.
+
+---
+
+### **2.2 `HeterogeneousDomainMeshConnectivity.csv`**
+
+This file specifies the **connectivity between elements**, i.e., how adjacent boundary segments share nodes.
+Each row lists **three consecutive node indices** that together form a **trapezoidal basis function**.
+
+This formulation has an important numerical advantage:
+
+> **Using trapezoidal basis functions eliminates stress singularities in the boundary element kernels**, leading to smoother stress and displacement fields near element boundaries.
+
+| Column | Description                                        |
+| :----- | :------------------------------------------------- |
+| 1      | Index of first node (shared with previous element) |
+| 2      | Index of middle node (common node)                 |
+| 3      | Index of third node (shared with next element)     |
+
+**Example (`HeterogeneousDomainMeshConnectivity.csv`):**
+
+```csv
+103,104,105
+104,105,106
+105,106,107
+```
+
+---
+
+**Notes:**
+
+* The mesh and connectivity files must be consistent (the node indices in the connectivity file should refer to coordinates used or generated from the geometry file).
+* These files can be generated manually or by a mesh generation tool and should be stored in CSV format with no blank lines or extra headers (except the first line in `HeterogeneousDomainMesh.csv`, which is optional but recommended for clarity).
+
+---
 
 ---
 
