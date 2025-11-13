@@ -63,7 +63,7 @@ Each row defines one element, with columns as follows:
 | `x1`, `z1` | Coordinates of the **first node** of the element                                                                                                              |
 | `x2`, `z2` | Coordinates of the **second node** of the element                                                                                                             |
 | `BC_type`  | Boundary condition type (single letter): <br>– `s`: slip boundary condition <br>– `t`: traction boundary condition <br>– `u`: displacement boundary condition <br>– `h`: heterogeneity in elastic materials as a force|
-| `value`    | Numerical value associated with the boundary condition (e.g. slip magnitude, prescribed traction, displacement, or the log-gradient of the shear modulus across the mesh node)                                            |
+| `value`    | Numerical value associated with the boundary condition (e.g. slip magnitude, prescribed traction, displacement, or the log-gradient of the shear modulus across the mesh node ($\frac{1}{\mu}\frac{\partial \mu}{\partial \hat{n}}$))                                            |
 
 **Example (`HeterogeneousDomainMesh.csv`):**
 
