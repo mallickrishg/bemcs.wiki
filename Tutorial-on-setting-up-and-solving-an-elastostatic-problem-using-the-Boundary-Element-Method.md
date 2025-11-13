@@ -7,7 +7,8 @@ The typical workflow for a BEM solve using `bemcs` requires the following steps 
   * 't' - traction BC $\hat{n}\cdot\sigma$ (can be in local or global coordinates)
 
 One can construct an element geometry dictionary using `bemcs.initialize_els()` and populate the end points using `numpy` arrays
-```# create bemcs data structure
+```python
+# create bemcs data structure
 els = bemcs.initialize_els()
 els.x1 = np.concatenate([xt1, xf1])
 els.y1 = np.concatenate([yt1, yf1])
@@ -28,7 +29,7 @@ Visualizing the final geometry can be done using an inbuilt function `bemcs.plot
 
 We have `bemcs` functions that can do this automatically if the dictionary `els` exists.
 
-```
+```python
 index_open, index_overlap, index_triple = bemcs.label_nodes(els)
 N_c = 2 * n_els  # central node equations
 N_o = 2 * len(index_open)  # open node equations
@@ -38,7 +39,7 @@ N_t = 6 * len(index_triple)  # triple junction equations
 
 ## 3. Compute slip and slip-gradient kernels (provided at element edges and element centers)
 
-```
+```python
 # Design matrices (in x,y coordinates) for slip and slip gradients at each 3qn
 matrix_slip, matrix_slip_gradient = bemcs.get_matrices_slip_slip_gradient(els)
 ```
@@ -46,14 +47,14 @@ matrix_slip, matrix_slip_gradient = bemcs.get_matrices_slip_slip_gradient(els)
 ## 4. Compute displacement and stress kernels (only at element centers)
 
 We first need an array of observation points. 
-```
+```python
 # Patch center locations
 obs_xy = np.vstack((els.x_centers, els.y_centers)).T
 x_obs = obs_xy[:, 0].reshape(-1, 1)
 y_obs = obs_xy[:, 1].reshape(-1, 1)
 ```
 For displacement kernels there is a trick that one should be aware of. Unlike tractions, displacements are discontinuous along the fault because 'slip' is by definition discontinuous displacement. So, care needs to be taken to specify the observation point shifted an infinitesimal amount along the element normal direction.
-```
+```python
 dr = -1e-6 # infinitesimal shift (careful to keep it above rounding errors)
 x_obs = (obs_xy[:, 0] + els.x_normals * dr).reshape(-1, 1)
 y_obs = (obs_xy[:, 1] + els.y_normals * dr).reshape(-1, 1)
@@ -61,7 +62,7 @@ y_obs = (obs_xy[:, 1] + els.y_normals * dr).reshape(-1, 1)
 
 Now that we have constructed an array of coordinates, we can compute the relevant kernels as follows:
 
-```
+```python
 # Compute shear and tensile stress kernels evaluated ONLY at the center of each element
 kernels_s = bemcs.get_displacement_stress_kernel(x_obs, y_obs, els, mu, nu, "shear")
 kernels_n = bemcs.get_displacement_stress_kernel(x_obs, y_obs, els, mu, nu, "normal")
@@ -78,7 +79,7 @@ Provide a list of BC's for each element in `els` in both $x$ and $y$ directions.
 * 't_local' or 't_global' for tractions in the relevant coordinate system
 * 's_local' or 's_global' for slip in the relevant coordinate system
 
-```
+```python
 # Linear operator for central node BCs
 kerneleval_x = np.zeros((n_els, Nunknowns))
 kerneleval_y = np.zeros((n_els, Nunknowns))
@@ -124,7 +125,7 @@ matrix_system_c[1::2, :] = kerneleval_y
 
 Using the lists constructed from node labeling scheme and the node-centers kernel, we can construct a linear BEM operator as follows:
 
-```
+```python
 matrix_system_o, matrix_system_i, matrix_system_t = bemcs.construct_smoothoperator(
     els, index_open, index_overlap, index_triple
 )
@@ -136,7 +137,7 @@ matrix_system = np.vstack(
 ```
 
 The system matrix equations can be solved using matrix inverse and the relevant coefficients can be extracted
-```
+```python
 # compute quadratic node coefficients (in local (s,n) coordinates)
 quadratic_coefs = np.linalg.inv(matrix_system) @ BCvector
 print("Linear Operator Condition Number:", np.linalg.cond(matrix_system))
